@@ -1,17 +1,18 @@
 """Text-to-speech using Microsoft Edge's free online voices. No API key needed."""
 
 import asyncio
+import io
 import re
 
 import edge_tts
 
 
 async def _synthesize(text, voice):
-    audio = b""
+    audio = io.BytesIO()
     async for chunk in edge_tts.Communicate(text, voice).stream():
         if chunk["type"] == "audio":
-            audio += chunk["data"]
-    return audio
+            audio.write(chunk["data"])
+    return audio.getvalue()
 
 
 def synthesize(text, voice="en-US-AnaNeural", timeout=15):
